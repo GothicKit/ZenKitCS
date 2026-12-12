@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 
 namespace ZenKit.Test;
@@ -67,6 +68,37 @@ public class TestSaveGame
 
 		// Try to parse the world data.
 		var wld = sav.LoadWorld();
+	}
+
+	[Test]
+	public void TestEmptyTalents()
+	{
+		var nullArgumentErrors = 0;
+		Logger.Set(LogLevel.Error, (_, _, message) =>
+		{
+			if (message.Contains("NULL argument")) nullArgumentErrors++;
+		});
+
+		try
+		{
+			var sav = new SaveGame(GameVersion.Gothic2);
+			sav.Load("./Samples/G2/Save");
+			var npcs = sav.LoadWorld()!.Npcs;
+
+			// The sample contains NPCs with empty (`%`) talent objects.
+			Assert.That(npcs.Exists(npc => npc.TalentCount > npc.Talents.Count), Is.True);
+
+			foreach (var talent in npcs.SelectMany(npc => npc.Talents))
+			{
+				_ = talent.Type + talent.Value + talent.Skill;
+			}
+
+			Assert.That(nullArgumentErrors, Is.EqualTo(0));
+		}
+		finally
+		{
+			SetUp();
+		}
 	}
 
 	[Test]
