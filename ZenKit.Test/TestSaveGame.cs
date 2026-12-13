@@ -102,6 +102,22 @@ public class TestSaveGame
 	}
 
 	[Test]
+	public void TestNpcSlotsAndNews()
+	{
+		var sav = new SaveGame(GameVersion.Gothic2);
+		sav.Load("./Samples/G2/Save");
+		var npcs = sav.LoadWorld()!.Npcs;
+
+		// Slots and news are counted on their own, not by the item count.
+		Assert.That(npcs.Exists(npc => npc.SlotCount != npc.ItemCount), Is.True);
+		foreach (var npc in npcs)
+		{
+			Assert.That(npc.Slots, Has.Count.EqualTo(npc.SlotCount));
+			Assert.That(npc.News, Has.Count.EqualTo(npc.NewsCount));
+		}
+	}
+
+	[Test]
 	public void TestNonexistentWorld()
 	{
 		var sav = new SaveGame(GameVersion.Gothic1);
