@@ -265,7 +265,7 @@ namespace ZenKit.Vobs
 		void RemoveOverlay(int i);
 		void SetOverlay(int i, string overlay);
 		void AddOverlay(string overlay);
-		ITalent GetTalent(int i);
+		ITalent? GetTalent(int i);
 		void ClearTalents();
 		void RemoveTalent(int i);
 		void SetTalent(int i, ITalent talent);
@@ -653,6 +653,10 @@ namespace ZenKit.Vobs
 
 		public int TalentCount => (int)Native.ZkNpc_getTalentCount(Handle);
 
+		/// <summary>
+		///     Skips empty talents, so a talent's position in this list can differ from its position in the save.
+		///     Use <see cref="TalentCount"/> and <see cref="GetTalent"/> when positions matter.
+		/// </summary>
 		public List<ITalent> Talents
 		{
 			get
@@ -661,7 +665,8 @@ namespace ZenKit.Vobs
 
 				for (var i = 0; i < TalentCount; ++i)
 				{
-					talents.Add(GetTalent(i));
+					var talent = GetTalent(i);
+					if (talent != null) talents.Add(talent);
 				}
 
 				return talents;
@@ -675,9 +680,10 @@ namespace ZenKit.Vobs
 		}
 
 
-		public ITalent GetTalent(int i)
+		public ITalent? GetTalent(int i)
 		{
-			return new Talent(Native.ZkObject_takeRef(Native.ZkNpc_getTalent(Handle, (ulong)i)));
+			var val = Native.ZkObject_takeRef(Native.ZkNpc_getTalent(Handle, (ulong)i));
+			return val == UIntPtr.Zero ? null : new Talent(val);
 		}
 
 		public void ClearTalents()
