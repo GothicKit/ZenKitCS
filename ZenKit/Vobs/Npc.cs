@@ -762,7 +762,7 @@ namespace ZenKit.Vobs
 			{
 				var items = new List<ISlot>();
 
-				for (var i = 0; i < ItemCount; ++i)
+				for (var i = 0; i < SlotCount; ++i)
 				{
 					items.Add(GetSlot(i));
 				}
@@ -799,7 +799,7 @@ namespace ZenKit.Vobs
 			{
 				var items = new List<INews>();
 
-				for (var i = 0; i < ItemCount; ++i)
+				for (var i = 0; i < NewsCount; ++i)
 				{
 					items.Add(GetNews(i));
 				}
@@ -820,7 +820,7 @@ namespace ZenKit.Vobs
 
 		public void RemoveNews(int i)
 		{
-			Native.ZkNpc_removeSlot(Handle, (ulong)i);
+			Native.ZkNpc_removeNews(Handle, (ulong)i);
 		}
 
 		public INews AddNews()
