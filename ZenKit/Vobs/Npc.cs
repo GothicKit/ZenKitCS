@@ -1021,7 +1021,7 @@ namespace ZenKit.Vobs
 			Native.ZkNpc_getPackedItem(Handle, (ulong)category, (ulong)i, out var instance, out var amount);
 			return new PackedItem
 			{
-				Instance = instance.MarshalAsString(),
+				Instance = instance.MarshalAsString() ?? string.Empty,
 				Amount = amount
 			};
 		}

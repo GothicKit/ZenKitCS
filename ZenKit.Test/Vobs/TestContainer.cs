@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using ZenKit.Vobs;
 
@@ -31,18 +32,21 @@ public class TestContainer
 	public void TestPackedItems()
 	{
 		var vob = new Container("./Samples/G2/VOb/oCMobContainer.zen", GameVersion.Gothic2);
-		Assert.That(vob.GetPackedItems(), Is.EqualTo(new[] { new PackedItem { Instance = "ItMi_Gold", Amount = 35 } }));
+		Assert.That(vob.PackedItems, Is.EqualTo(new[] { new PackedItem { Instance = "ItMi_Gold", Amount = 35 } }));
 
 		vob.AddPackedItem(new PackedItem { Instance = "ItFo_Apple", Amount = 2 });
 		vob.SetPackedItem(0, new PackedItem { Instance = "ItMi_Gold", Amount = 50 });
 		Assert.That(vob.Contents, Is.EqualTo("ItMi_Gold:50,ItFo_Apple:2"));
 
 		vob.RemovePackedItem(0);
-		Assert.That(vob.GetPackedItemCount(), Is.EqualTo(1));
+		Assert.That(vob.PackedItemCount, Is.EqualTo(1));
 		Assert.That(vob.GetPackedItem(0), Is.EqualTo(new PackedItem { Instance = "ItFo_Apple", Amount = 2 }));
 
 		vob.ClearPackedItems();
 		Assert.That(vob.Contents, Is.EqualTo(""));
+
+		vob.PackedItems = new List<PackedItem> { new() { Instance = "ItMi_Gold", Amount = 5 } };
+		Assert.That(vob.Contents, Is.EqualTo("ItMi_Gold:5"));
 
 		vob.Contents = "ItRw_Arrow:11;ItRw_Bolt:23, ItFo_Apple,,ItMi_Gold:5";
 		Assert.That(vob.Contents, Is.EqualTo("ItRw_Arrow:11,ItFo_Apple:1"));

@@ -11,11 +11,11 @@ namespace ZenKit.Vobs
 		string Contents { get; set; }
 		int ItemCount { get; }
 		List<IItem> Items { get; }
+		int PackedItemCount { get; }
+		List<PackedItem> PackedItems { get; set; }
 		void AddItem(Item item);
 		void RemoveItem(int i);
-		int GetPackedItemCount();
 		PackedItem GetPackedItem(int i);
-		List<PackedItem> GetPackedItems();
 		void ClearPackedItems();
 		void RemovePackedItem(int i);
 		void SetPackedItem(int i, PackedItem item);
@@ -62,7 +62,7 @@ namespace ZenKit.Vobs
 
 		public string Contents
 		{
-			get => string.Join(",", GetPackedItems());
+			get => string.Join(",", PackedItems);
 			set => Native.ZkContainer_setContents(Handle, value);
 		}
 
@@ -94,9 +94,28 @@ namespace ZenKit.Vobs
 			Native.ZkContainer_removeItem(Handle, (ulong)i);
 		}
 
-		public int GetPackedItemCount()
+		public int PackedItemCount => (int)Native.ZkContainer_getPackedItemCount(Handle);
+
+		public List<PackedItem> PackedItems
 		{
-			return (int)Native.ZkContainer_getPackedItemCount(Handle);
+			get
+			{
+				var items = new List<PackedItem>();
+				var count = PackedItemCount;
+
+				for (var i = 0; i < count; ++i)
+				{
+					items.Add(GetPackedItem(i));
+				}
+
+				return items;
+			}
+
+			set
+			{
+				ClearPackedItems();
+				value.ForEach(AddPackedItem);
+			}
 		}
 
 		public PackedItem GetPackedItem(int i)
@@ -104,22 +123,9 @@ namespace ZenKit.Vobs
 			Native.ZkContainer_getPackedItem(Handle, (ulong)i, out var instance, out var amount);
 			return new PackedItem
 			{
-				Instance = instance.MarshalAsString(),
+				Instance = instance.MarshalAsString() ?? string.Empty,
 				Amount = amount
 			};
-		}
-
-		public List<PackedItem> GetPackedItems()
-		{
-			var items = new List<PackedItem>();
-			var count = GetPackedItemCount();
-
-			for (var i = 0; i < count; ++i)
-			{
-				items.Add(GetPackedItem(i));
-			}
-
-			return items;
 		}
 
 		public void ClearPackedItems()
