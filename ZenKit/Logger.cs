@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using ZenKit.Util;
 
 namespace ZenKit
@@ -17,16 +16,13 @@ namespace ZenKit
 	{
 		public delegate void Callback(LogLevel level, string name, string message);
 
-		private static GCHandle? _handler;
+		private static Callback? _callback;
 		private static readonly Native.Callbacks.ZkLogger NativeHandler = _nativeCallbackHandler;
 
 		public static void Set(LogLevel lvl, Callback callback)
 		{
-			var handler = GCHandle.Alloc(callback);
-			Native.ZkLogger_set(lvl, NativeHandler, GCHandle.ToIntPtr(handler));
-
-			_handler?.Free();
-			_handler = handler;
+			_callback = callback;
+			Native.ZkLogger_set(lvl, NativeHandler, IntPtr.Zero);
 		}
 
 		public static void SetDefault(LogLevel level)
@@ -42,9 +38,7 @@ namespace ZenKit
 		[MonoPInvokeCallback]
 		private static void _nativeCallbackHandler(IntPtr ctx, LogLevel level, string name, string message)
 		{
-			var gcHandle = GCHandle.FromIntPtr(ctx);
-			var cb = (Callback)gcHandle.Target;
-			cb(level, name, message);
+			_callback?.Invoke(level, name, message);
 		}
 	}
 }
