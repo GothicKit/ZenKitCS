@@ -293,6 +293,13 @@ namespace ZenKit.Vobs
 		void SetMission(int i, int v);
 		string GetPacked(int i);
 		void SetPacked(int i, string v);
+		int GetPackedItemCount(int category);
+		PackedItem GetPackedItem(int category, int i);
+		List<PackedItem> GetPackedItems(int category);
+		void ClearPackedItems(int category);
+		void RemovePackedItem(int category, int i);
+		void SetPackedItem(int category, int i, PackedItem item);
+		void AddPackedItem(int category, PackedItem item);
 	}
 
 	public class Npc : VirtualObject, INpc
@@ -996,12 +1003,60 @@ namespace ZenKit.Vobs
 
 		public string GetPacked(int i)
 		{
-			return Native.ZkNpc_getPacked(Handle, (ulong)i).MarshalAsString() ?? throw new InvalidOperationException();
+			return string.Join(",", GetPackedItems(i));
 		}
 
 		public void SetPacked(int i, string v)
 		{
 			Native.ZkNpc_setPacked(Handle, (ulong)i, v);
+		}
+
+		public int GetPackedItemCount(int category)
+		{
+			return (int)Native.ZkNpc_getPackedItemCount(Handle, (ulong)category);
+		}
+
+		public PackedItem GetPackedItem(int category, int i)
+		{
+			Native.ZkNpc_getPackedItem(Handle, (ulong)category, (ulong)i, out var instance, out var amount);
+			return new PackedItem
+			{
+				Instance = instance.MarshalAsString() ?? string.Empty,
+				Amount = amount
+			};
+		}
+
+		public List<PackedItem> GetPackedItems(int category)
+		{
+			var items = new List<PackedItem>();
+			var count = GetPackedItemCount(category);
+
+			for (var i = 0; i < count; ++i)
+			{
+				items.Add(GetPackedItem(category, i));
+			}
+
+			return items;
+		}
+
+		public void ClearPackedItems(int category)
+		{
+			Native.ZkNpc_clearPackedItems(Handle, (ulong)category);
+		}
+
+		public void RemovePackedItem(int category, int i)
+		{
+			Native.ZkNpc_removePackedItem(Handle, (ulong)category, (ulong)i);
+		}
+
+		public void SetPackedItem(int category, int i, PackedItem item)
+		{
+			Native.ZkNpc_setPackedItem(Handle, (ulong)category, (ulong)i, item.Instance, item.Amount);
+		}
+
+		public void AddPackedItem(int category, PackedItem item)
+		{
+			Native.ZkNpc_addPackedItem(Handle, (ulong)category, item.Instance, item.Amount);
 		}
 	}
 }

@@ -11,8 +11,15 @@ namespace ZenKit.Vobs
 		string Contents { get; set; }
 		int ItemCount { get; }
 		List<IItem> Items { get; }
+		int PackedItemCount { get; }
+		List<PackedItem> PackedItems { get; set; }
 		void AddItem(Item item);
 		void RemoveItem(int i);
+		PackedItem GetPackedItem(int i);
+		void ClearPackedItems();
+		void RemovePackedItem(int i);
+		void SetPackedItem(int i, PackedItem item);
+		void AddPackedItem(PackedItem item);
 	}
 
 	public class Container : InteractiveObject, IContainer
@@ -55,7 +62,7 @@ namespace ZenKit.Vobs
 
 		public string Contents
 		{
-			get => Native.ZkContainer_getContents(Handle).MarshalAsString() ?? string.Empty;
+			get => string.Join(",", PackedItems);
 			set => Native.ZkContainer_setContents(Handle, value);
 		}
 
@@ -85,6 +92,60 @@ namespace ZenKit.Vobs
 		public void RemoveItem(int i)
 		{
 			Native.ZkContainer_removeItem(Handle, (ulong)i);
+		}
+
+		public int PackedItemCount => (int)Native.ZkContainer_getPackedItemCount(Handle);
+
+		public List<PackedItem> PackedItems
+		{
+			get
+			{
+				var items = new List<PackedItem>();
+				var count = PackedItemCount;
+
+				for (var i = 0; i < count; ++i)
+				{
+					items.Add(GetPackedItem(i));
+				}
+
+				return items;
+			}
+
+			set
+			{
+				ClearPackedItems();
+				value.ForEach(AddPackedItem);
+			}
+		}
+
+		public PackedItem GetPackedItem(int i)
+		{
+			Native.ZkContainer_getPackedItem(Handle, (ulong)i, out var instance, out var amount);
+			return new PackedItem
+			{
+				Instance = instance.MarshalAsString() ?? string.Empty,
+				Amount = amount
+			};
+		}
+
+		public void ClearPackedItems()
+		{
+			Native.ZkContainer_clearPackedItems(Handle);
+		}
+
+		public void RemovePackedItem(int i)
+		{
+			Native.ZkContainer_removePackedItem(Handle, (ulong)i);
+		}
+
+		public void SetPackedItem(int i, PackedItem item)
+		{
+			Native.ZkContainer_setPackedItem(Handle, (ulong)i, item.Instance, item.Amount);
+		}
+
+		public void AddPackedItem(PackedItem item)
+		{
+			Native.ZkContainer_addPackedItem(Handle, item.Instance, item.Amount);
 		}
 
 		protected override void Delete()

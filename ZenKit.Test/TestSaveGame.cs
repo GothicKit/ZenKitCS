@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using ZenKit.Vobs;
 
 namespace ZenKit.Test;
 
@@ -68,6 +69,32 @@ public class TestSaveGame
 
 		// Try to parse the world data.
 		var wld = sav.LoadWorld();
+	}
+
+	[Test]
+	public void TestPackedItems()
+	{
+		var sav = new SaveGame(GameVersion.Gothic2);
+		sav.Load("./Samples/G2/Save");
+		var npc = sav.LoadWorld()!.Npcs.Find(npc => npc.NpcInstance == "PAL_232_RITTER")!;
+
+		Assert.That(npc.GetPackedItemCount(0), Is.EqualTo(5));
+		Assert.That(npc.GetPackedItem(0, 1), Is.EqualTo(new PackedItem { Instance = "ITMI_GOLD", Amount = 46 }));
+		Assert.That(npc.GetPackedItemCount(1), Is.EqualTo(0));
+		Assert.That(npc.GetPacked(0),
+			Is.EqualTo("ITPL_HEALTH_HERB_03:1,ITMI_GOLD:46,ITMI_PITCH:1,ITMI_ROCKCRYSTAL:1,ITMI_SILVERRING:1"));
+
+		npc.SetPackedItem(0, 1, new PackedItem { Instance = "ITMI_GOLD", Amount = 50 });
+		npc.RemovePackedItem(0, 0);
+		npc.AddPackedItem(0, new PackedItem { Instance = "ITFO_BEER", Amount = 2 });
+		Assert.That(npc.Packed[0],
+			Is.EqualTo("ITMI_GOLD:50,ITMI_PITCH:1,ITMI_ROCKCRYSTAL:1,ITMI_SILVERRING:1,ITFO_BEER:2"));
+
+		npc.ClearPackedItems(0);
+		Assert.That(npc.GetPacked(0), Is.EqualTo(""));
+
+		npc.SetPacked(3, "ITFO_STEW,,ITFO_BEER:3,");
+		Assert.That(npc.GetPacked(3), Is.EqualTo("ITFO_STEW:1,ITFO_BEER:3"));
 	}
 
 	[Test]
